@@ -108,6 +108,8 @@ Capturas: `tests-performance/screenshots/1_carga_antes.png` y `2_carga_despues.p
 
 Punto de quiebre: el sistema no devuelve errores, pero cuando se supera el pico de throughput las peticiones se encolan, el throughput baja al aumentar los usuarios y la latencia crece hasta decenas de segundos. El proceso no llega a usar los 22 hilos disponibles (≈ 11 hilos en el máximo), lo que apunta a contención de bloqueos y no solo a falta de CPU. Los valores de VUs se leen de ventanas de 30 s y son aproximados.
 
+Observabilidad de recursos: el dashboard incluye un panel con CPU y memoria del SUT junto a VUs, throughput y latencia (`results/*_cpu.csv`, cargados a InfluxDB con `results/cargar_recursos.py`). En la prueba de estrés, la CPU del proceso sube con los VUs hasta ≈ 1100 % (unos 11 hilos) y la memoria residente se mantiene en torno a 150-200 MB; el throughput llega a su máximo y después disminuye aunque la CPU sigue creciendo, que es la señal de contención descrita arriba.
+
 Capturas: `screenshots/3_estres_antes.png` y `4_estres_despues.png`.
 
 ## 5. Diagnóstico del cuello de botella y optimización

@@ -227,6 +227,66 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Recursos del SUT: CPU (% de un n\u00facleo) y memoria (MB)",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-k6"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-k6"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "CPU %",
+          "query": "SELECT mean(\"cpu\") FROM \"sut_resources\" WHERE $timeFilter GROUP BY time(5s) fill(null)"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-k6"
+          },
+          "refId": "B",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "RSS MB",
+          "query": "SELECT mean(\"rss_mb\") FROM \"sut_resources\" WHERE $timeFilter GROUP BY time(5s) fill(null)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RSS MB"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
