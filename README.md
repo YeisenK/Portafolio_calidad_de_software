@@ -12,7 +12,7 @@ Estructura del repositorio:
 
 ## 1. Sistema bajo prueba (SUT)
 
-- Materia previa: _completar_
+- Materia previa: Programación en dispositivos móviles
 - Sistema: servicio de matching de Trama. Dado un estudiante, calcula con qué otros estudiantes es más compatible y devuelve un ranking.
 - Código auditado: únicamente `src/matching/` (`candidates.rs`, `matrix.rs`, `pipeline.rs`, `result.rs`; 1140 líneas, 41 funciones).
 - Stack: Rust (edición 2024), axum 0.7 para exponer el módulo por HTTP, serialización con serde/bincode. No usa base de datos: la matriz de usuarios vive en memoria y se persiste en un archivo (snapshot bincode). Datos: 1000 estudiantes de prueba.
