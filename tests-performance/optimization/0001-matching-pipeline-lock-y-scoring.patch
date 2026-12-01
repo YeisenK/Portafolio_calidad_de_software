@@ -1,0 +1,92 @@
+diff --git a/src/matching/pipeline.rs b/src/matching/pipeline.rs
+index 2975e89..31f8678 100644
+--- a/src/matching/pipeline.rs
++++ b/src/matching/pipeline.rs
+@@ -17,22 +17,42 @@ use crate::shared::structures::student::{Gender, Student};
+ use log::{debug, error};
+ use std::cmp::Ordering;
+ use std::collections::HashSet;
++use std::sync::Mutex;
+ use std::time::Instant;
+ 
++/// Serializa los guardados de snapshot entre ingests concurrentes.
++static SNAPSHOT_GUARD: Mutex<()> = Mutex::new(());
++
+ /// General-score blend for the pair (A, B). Eros branch when both users have
+ /// `eros` ∈ modalities, general weighted average otherwise. Adds the
+ /// gender-compatibility boost and emits outlier debug logs.
+ pub fn compose_general_score(student1: &Student, student2: &Student) -> f64 {
+-    let cfg = &config::config().global;
+-
+-    let eros_active = student1.modalities.contains(&"eros".to_string())
+-        && student2.modalities.contains(&"eros".to_string());
+-
+     let s_acad = dimensions::academic::process(student1, student2);
+     let s_pers = dimensions::personal::process(student1, student2);
+     let s_int = dimensions::intent::process(student1, student2);
+     let s_behav = dimensions::behavior::process(student1, student2);
+     let s_eros_opt = dimensions::eros::process(student1, student2);
++    compose_from_dimensions(
++        student1, student2, s_acad, s_pers, s_int, s_behav, s_eros_opt,
++    )
++}
++
++/// Misma mezcla que [`compose_general_score`] pero a partir de las
++/// dimensiones ya calculadas. Permite al pipeline single-user evitar
++/// recalcular las 5 dimensiones por candidato (era el 50 % del CPU).
++pub fn compose_from_dimensions(
++    student1: &Student,
++    student2: &Student,
++    s_acad: f64,
++    s_pers: f64,
++    s_int: f64,
++    s_behav: f64,
++    s_eros_opt: Option<f64>,
++) -> f64 {
++    let cfg = &config::config().global;
++
++    let eros_active = student1.modalities.contains(&"eros".to_string())
++        && student2.modalities.contains(&"eros".to_string());
+ 
+     let mut result = if eros_active {
+         if let Some(s_eros) = s_eros_opt {
+@@ -147,11 +167,21 @@ pub fn ingest_and_match(student: Student, opts: &MatchOptions) -> MatchResults {
+     let user_id = student.id;
+     let snapshot_path = UserMatrix::configured_path();
+     {
++        // El lock de escritura cubre SOLO el upsert (ms). Antes cubría
++        // también clone + serialización + fsync del snapshot completo, lo
++        // que bloqueaba a todos los lectores (causa raíz del colapso de
++        // throughput medido con k6: -42 % con 5 % de ingest).
+         let mut m = matrix::matrix().write().expect("matrix RwLock poisoned");
+         let t_upsert = Instant::now();
+         m.upsert(student);
+         debug!("ingest: upsert in {:?}", t_upsert.elapsed());
+-
++    }
++    {
++        // Persistencia con lock de LECTURA (no bloquea a otros lectores) y
++        // serializada entre ingests concurrentes: `save_to` usa un archivo
++        // temporal por pid, dos guardados simultáneos se pisarían.
++        let _persist = SNAPSHOT_GUARD.lock().unwrap_or_else(|e| e.into_inner());
++        let m = matrix::matrix().read().expect("matrix RwLock poisoned");
+         let t_save = Instant::now();
+         if let Err(e) = m.save_to(&snapshot_path) {
+             log::warn!("failed to persist matrix snapshot to {snapshot_path}: {e}");
+@@ -263,7 +293,15 @@ pub fn match_against_matrix(
+         let s_behav = dimensions::behavior::process(user_student, cand_student);
+         let s_eros = dimensions::eros::process(user_student, cand_student);
+ 
+-        let general = compose_general_score(user_student, cand_student);
++        let general = compose_from_dimensions(
++            user_student,
++            cand_student,
++            s_acad,
++            s_pers,
++            s_int,
++            s_behav,
++            s_eros,
++        );
+         let ranked = apply_nu_elo_per_modality(general, cand, primary_modality);
+ 
+         if ranked.is_nan() {

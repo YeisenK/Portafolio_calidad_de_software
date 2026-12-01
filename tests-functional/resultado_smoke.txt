@@ -1,0 +1,5 @@
+PASS  healthz responde (200)
+PASS  healthz status=ok
+PASS  match usuario conocido (200)
+PASS  usuario inexistente es 404 (404)
+SMOKE OK

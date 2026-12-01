@@ -1,0 +1,164 @@
+{
+  "CBO": {
+    "candidates.rs": {
+      "tipos": [
+        "ConnectivityState",
+        "ELO_MODALITY_ORDER",
+        "HashSet",
+        "MatrixUser",
+        "Student",
+        "UserMatrix"
+      ],
+      "modulos": [],
+      "CBO_tipos": 6,
+      "CBO_modulos": 0,
+      "CBO_total": 6
+    },
+    "matrix.rs": {
+      "tipos": [
+        "ActionKind",
+        "BufWriter",
+        "DateTime",
+        "Deserialize",
+        "ELO_MODALITY_ORDER",
+        "EloAuditEntry",
+        "HashMap",
+        "Instant",
+        "OnceLock",
+        "Path",
+        "RawEvent",
+        "RwLock",
+        "Serialize",
+        "Student",
+        "TriggerType",
+        "Utc"
+      ],
+      "modulos": [
+        "candidates",
+        "config",
+        "crate::observability::metrics",
+        "dimensions::vector",
+        "elo::rule",
+        "interaction_repository",
+        "path_utils",
+        "student_repository",
+        "vector"
+      ],
+      "CBO_tipos": 16,
+      "CBO_modulos": 9,
+      "CBO_total": 25
+    },
+    "pipeline.rs": {
+      "tipos": [
+        "CandidateScore",
+        "DimensionBreakdown",
+        "Gender",
+        "GlobalConfig",
+        "HashSet",
+        "Instant",
+        "MatchResults",
+        "MatrixUser",
+        "Ordering",
+        "Student",
+        "TopByDimension",
+        "UserMatrix"
+      ],
+      "modulos": [
+        "candidates",
+        "config",
+        "dimensions::academic",
+        "dimensions::behavior",
+        "dimensions::eros",
+        "dimensions::intent",
+        "dimensions::personal",
+        "interaction_repository",
+        "matrix"
+      ],
+      "CBO_tipos": 12,
+      "CBO_modulos": 9,
+      "CBO_total": 21
+    },
+    "result.rs": {
+      "tipos": [
+        "Serialize"
+      ],
+      "modulos": [],
+      "CBO_tipos": 1,
+      "CBO_modulos": 0,
+      "CBO_total": 1
+    }
+  },
+  "UserMatrix": {
+    "metodos": 17,
+    "campos": 4,
+    "uso_por_campo": {
+      "users": 12,
+      "by_id": 5,
+      "by_modality": 2,
+      "by_modality_active": 2
+    },
+    "LCOM_HS": 0.734,
+    "LCOM1": 0,
+    "P": 68,
+    "Q": 68,
+    "metodos_que_no_usan_ningun_campo": [
+      "replay_events_from_repository",
+      "with_capacity",
+      "configured_path"
+    ],
+    "detalle": {
+      "bootstrap_from_mocks": [
+        "users"
+      ],
+      "replay_events_from_repository": [],
+      "replay_events": [
+        "users",
+        "by_id"
+      ],
+      "with_capacity": [],
+      "insert_initial": [
+        "users",
+        "by_id"
+      ],
+      "rebuild_indices": [
+        "users",
+        "by_modality",
+        "by_modality_active"
+      ],
+      "get": [
+        "users",
+        "by_id"
+      ],
+      "len": [
+        "users"
+      ],
+      "is_empty": [
+        "users"
+      ],
+      "modality_index": [
+        "by_modality"
+      ],
+      "modality_active_ids": [
+        "by_modality_active"
+      ],
+      "user_at": [
+        "users"
+      ],
+      "load_or_bootstrap": [
+        "users"
+      ],
+      "load_from": [
+        "users",
+        "by_id"
+      ],
+      "save_to": [
+        "users"
+      ],
+      "configured_path": [],
+      "upsert": [
+        "users",
+        "by_id"
+      ]
+    }
+  }
+}

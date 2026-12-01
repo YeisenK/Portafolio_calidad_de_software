@@ -1,0 +1,101 @@
+   Compiling Matching_Service v0.1.0 (/home/void/Coding/Personal Projects/Trama/Trama_back/matching_service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running tests/sqa_matching_unit.rs (target/debug/deps/sqa_matching_unit-7e53fd393a0fd0a0)
+
+running 32 tests
+[2m2026-12-01T20:20:51.095766Z[0m [32m INFO[0m [2mmatching_service::config[0m[2m:[0m Loading matching config from config/matching.toml
+test tc_mat_01_detect_drift_boundaries ... ok
+test tc_mat_12_configured_path_is_non_empty ... ok
+[2m2026-12-01T20:20:51.099221Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m user matrix not found at target/test_data/sqa_boot_24326_0.bin, bootstrapping from mocks
+test tc_mat_05_load_missing_file_is_not_found ... ok
+test tc_cand_05_connectivity_admits_only_rejects_invisible ... ok
+test tc_pipe_09_compose_general_score_bounded_over_sample_of_pairs ... ok
+test tc_pipe_10_gender_boost_only_applies_to_opposite_gender_below_threshold ... ok
+test tc_pipe_11_match_options_from_config_mirror_toml ... ok
+test tc_pipe_12_legacy_nu_elo_for_candidate_is_capped_and_non_negative ... ok
+test tc_pipe_13_eros_branch_is_taken_when_both_have_eros ... ok
+[2m2026-12-01T20:20:51.149914Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 22.092µs
+[2m2026-12-01T20:20:51.150063Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 22.984µs
+[2m2026-12-01T20:20:51.150463Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 17.309µs
+[2m2026-12-01T20:20:51.150656Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 21.573µs
+[2m2026-12-01T20:20:51.150843Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 23.946µs
+[2m2026-12-01T20:20:51.150947Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 51.78178ms
+[2m2026-12-01T20:20:51.151087Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 51.946731ms
+[2m2026-12-01T20:20:51.151234Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 20.996µs
+[2m2026-12-01T20:20:51.151292Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 52.148739ms
+[2m2026-12-01T20:20:51.151353Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 26.345µs
+[2m2026-12-01T20:20:51.151406Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 24.458µs
+[2m2026-12-01T20:20:51.151489Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 28.37µs
+[2m2026-12-01T20:20:51.151798Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 52.466495ms
+[2m2026-12-01T20:20:51.152044Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 52.788368ms
+[2m2026-12-01T20:20:51.152435Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 53.275501ms
+[2m2026-12-01T20:20:51.152519Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 23.86µs
+[2m2026-12-01T20:20:51.152584Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 53.424136ms
+[2m2026-12-01T20:20:51.152710Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 28.713µs
+[2m2026-12-01T20:20:51.152718Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 28.516µs
+[2m2026-12-01T20:20:51.152785Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 53.627035ms
+[2m2026-12-01T20:20:51.152864Z[0m [33m WARN[0m [2mmatching_service::matching::pipeline[0m[2m:[0m match_against_matrix: user 4294967295 not present in matrix
+[2m2026-12-01T20:20:51.152965Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 25.24µs
+test tc_mat_03_indices_are_sorted_after_bootstrap ... ok
+[2m2026-12-01T20:20:51.153078Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 53.917801ms
+[2m2026-12-01T20:20:51.153135Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 25.383µs
+test tc_res_01_empty_result_serializes_with_five_empty_lists ... ok
+[2m2026-12-01T20:20:51.153618Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 25.285µs
+[2m2026-12-01T20:20:51.153718Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 54.546318ms
+[2m2026-12-01T20:20:51.153970Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 27.467µs
+[2m2026-12-01T20:20:51.154351Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 55.188942ms
+test tc_cand_03_elo_window_matches_bruteforce_oracle_at_boundaries ... ok
+[2m2026-12-01T20:20:51.154517Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 55.367849ms
+[2m2026-12-01T20:20:51.154980Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 55.616435ms
+[2m2026-12-01T20:20:51.155007Z[0m [33m WARN[0m [2mmatching_service::matching::pipeline[0m[2m:[0m match_against_matrix: user 4294967285 has no canonical modalities
+[2m2026-12-01T20:20:51.155082Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 55.9215ms
+[2m2026-12-01T20:20:51.155156Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 35.164µs
+[2m2026-12-01T20:20:51.155213Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 27.651µs
+[2m2026-12-01T20:20:51.155274Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 24.284µs
+test tc_pipe_01_unknown_user_returns_empty ... ok
+[2m2026-12-01T20:20:51.155497Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 56.35079ms
+[2m2026-12-01T20:20:51.155913Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 56.758855ms
+[2m2026-12-01T20:20:51.156335Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 30.173µs
+[2m2026-12-01T20:20:51.156640Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 57.487911ms
+[2m2026-12-01T20:20:51.157104Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 57.939419ms
+[2m2026-12-01T20:20:51.157265Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 58.119282ms
+test tc_pipe_02_user_without_canonical_modalities_returns_empty ... ok
+[2m2026-12-01T20:20:51.157938Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 58.788527ms
+test tc_mat_11_replay_pass_decreases_target_and_ratings_stay_clamped ... ok
+test tc_pipe_08_nu_elo_is_monotone_and_capped ... ok
+test tc_cand_02_shared_modality_follows_canonical_order_not_user_order ... ok
+test tc_mat_08_replay_empty_is_noop ... ok
+test tc_mat_10_replay_like_moves_only_target_and_match_moves_both ... ok
+test tc_mat_02_upsert_new_inserts_and_existing_bumps_version ... ok
+test tc_cand_04_cold_start_has_no_duplicates_nor_self ... ok
+test tc_cand_01_shared_modality_empty_when_no_canonical ... ok
+[2m2026-12-01T20:20:51.160331Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 63.132µs
+[2m2026-12-01T20:20:51.161129Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrap: replayed 0 events in 52.188µs
+[2m2026-12-01T20:20:51.161676Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 62.520996ms
+[2m2026-12-01T20:20:51.161710Z[0m [33m WARN[0m [2mmatching_service::matching::matrix[0m[2m:[0m replay: skipping event with unknown modality "gaming"
+[2m2026-12-01T20:20:51.162613Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m bootstrapped user matrix from mocks: 1000 users in 14.387814ms
+test tc_mat_09_replay_unknown_modality_and_unknown_users_are_skipped ... ok
+[2m2026-12-01T20:20:51.165656Z[0m [31mERROR[0m [2mmatching_service::dimensions::personal[0m[2m:[0m Student Jorge Espinoza has no personality traits, using default profile
+test tc_pipe_14_known_defect_user_without_traits_panics_the_pipeline - should panic ... ok
+[2m2026-12-01T20:20:51.169155Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m saved user matrix snapshot to target/test_data/sqa_rt_24326_3.bin: 1000 users in 11.160072ms
+[2m2026-12-01T20:20:51.173532Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m saved user matrix snapshot to target/test_data/sqa_boot_24326_0.bin: 1000 users in 21.461643ms
+[2m2026-12-01T20:20:51.175141Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m saved user matrix snapshot to target/test_data/sqa_schema_24326_2.bin: 1000 users in 18.867616ms
+test tc_mat_07_load_or_bootstrap_missing_creates_snapshot ... ok
+[2m2026-12-01T20:20:51.186580Z[0m [32m INFO[0m [2mmatching_service::matching::matrix[0m[2m:[0m loaded user matrix snapshot from target/test_data/sqa_rt_24326_3.bin: 1000 users in 16.352956ms
+test tc_mat_04_save_load_round_trip_preserves_users ... ok
+test tc_mat_06_load_garbage_and_wrong_schema_are_invalid_data ... ok
+[2m2026-12-01T20:20:51.301850Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 1: 891 → 850 → 0 → top 0 in 144.682431ms
+[2m2026-12-01T20:20:51.302417Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 1: 891 → 850 → 850 → top 5 in 151.450037ms
+test tc_pipe_05_min_score_above_cap_filters_everything ... ok
+[2m2026-12-01T20:20:51.303703Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 1: 891 → 850 → 850 → top 0 in 151.227483ms
+test tc_pipe_06_scores_are_finite_and_within_cap ... ok
+test tc_pipe_04_top_k_zero_yields_empty_lists ... ok
+[2m2026-12-01T20:20:51.317129Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 1: 891 → 850 → 850 → top 1 in 164.026943ms
+[2m2026-12-01T20:20:51.320762Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 4294967275: 894 → 852 → 852 → top 852 in 165.309117ms
+test tc_pipe_07_invisible_candidate_is_excluded_but_paused_is_kept ... ok
+[2m2026-12-01T20:20:51.462498Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 1: 891 → 850 → 850 → top 3 in 145.330992ms
+[2m2026-12-01T20:20:51.603870Z[0m [32m INFO[0m [2mmatching_service::matching::pipeline[0m[2m:[0m matched user 1: 891 → 850 → 850 → top 5 in 141.320007ms
+test tc_pipe_03_top_k_is_sorted_desc_truncated_and_excludes_self ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+

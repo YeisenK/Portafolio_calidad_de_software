@@ -1,0 +1,541 @@
+{
+  "info": {
+    "name": "SQA · Matching API (demo)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Smoke · GET /healthz → 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/healthz",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "healthz"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('status=ok y users>0', () => { const j=pm.response.json(); pm.expect(j.status).to.eql('ok'); pm.expect(j.users).to.be.above(0); pm.collectionVariables.set('users_in_matrix', j.users); });",
+              "pm.test('latencia < 500 ms', () => pm.expect(pm.response.responseTime).to.be.below(500));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 GET /v1/match/{id} existente → 200 + esquema",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/match/{{known_user_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "{{known_user_id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const schema = {type:'object',required:['user_id','cold_start','top_general'],properties:{user_id:{type:'integer'},cold_start:{type:'boolean'},top_general:{type:'array',items:{type:'object',required:['candidate_id','general_score','breakdown','display_name','modalities'],properties:{candidate_id:{type:'integer'},general_score:{type:'number',minimum:0},breakdown:{type:'object',required:['s_acad','s_pers','s_int','s_behav','s_eros'],properties:{s_acad:{type:'number'},s_pers:{type:'number'},s_int:{type:'number'},s_behav:{type:'number'},s_eros:{type:['number','null']}}},modalities:{type:'array',items:{type:'string'}}}}}}};",
+              "pm.test('esquema JSON válido', () => pm.response.to.have.jsonSchema(schema));",
+              "pm.test('top_general ordenado desc', () => { const s=pm.response.json().top_general.map(c=>c.general_score); for(let i=1;i<s.length;i++) pm.expect(s[i-1]).to.be.at.least(s[i]); });",
+              "pm.test('no se sugiere a sí mismo', () => pm.expect(pm.response.json().top_general.map(c=>c.candidate_id)).to.not.include(Number(pm.collectionVariables.get('known_user_id'))));",
+              "pm.test('top_general ≤ top_k_general (50)', () => pm.expect(pm.response.json().top_general.length).to.be.at.most(50));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 GET /v1/match/{id} inexistente → 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/match/999999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));",
+              "pm.test('cuerpo {error}', () => pm.expect(pm.response.json().error).to.include('not in the matrix'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 GET /v1/match/abc (id no numérico) → 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/match/abc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "abc"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 GET /v1/match/-1 (frontera inferior u32) → 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/match/-1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "-1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 GET /v1/match/4294967296 (u32::MAX+1) → 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/match/4294967296",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "4294967296"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 POST /v1/match/ingest válido → 200 (crea usuario)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/ingest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\": {{new_user_id}}, \"profile\": {\"display_name\": \"SQA Tester\", \"first_name\": \"SQA\", \"last_name\": \"Tester\", \"career_id\": \"MADF\", \"semester\": 4, \"university_id\": \"UAO\", \"gender\": \"F\", \"birth_date\": \"2004-05-17\"}, \"preferences\": {\"modes\": [\"study\", \"social\"], \"goals\": [\"Competition Team\"], \"skills\": [\"Robotics\"]}, \"profile_attributes\": [{\"attribute_type\": \"personality_trait\", \"value\": \"adaptable\"}, {\"attribute_type\": \"personality_trait\", \"value\": \"reflexivo\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('user_id eco y cold_start=true (sin historial)', () => { const j=pm.response.json(); pm.expect(j.user_id).to.eql(Number(pm.collectionVariables.get('new_user_id'))); pm.expect(j.cold_start).to.eql(true); });",
+              "pm.test('devuelve candidatos', () => pm.expect(pm.response.json().top_general.length).to.be.above(0));",
+              "pm.test('SLO ingest < 1000 ms', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.collectionVariables.set('first_candidate', pm.response.json().top_general[0].candidate_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 GET /v1/match/{new_user_id} (encadenado al ingest) → 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/match/{{new_user_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "{{new_user_id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('el usuario ingerido ya existe en la matriz', () => pm.expect(pm.response.json().user_id).to.eql(Number(pm.collectionVariables.get('new_user_id'))));",
+              "pm.test('mismo top-1 que el devuelto por el ingest (determinismo)', () => pm.expect(pm.response.json().top_general[0].candidate_id).to.eql(Number(pm.collectionVariables.get('first_candidate'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 POST ingest con modes=[] → 422",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/ingest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\": 424243, \"profile\": {}, \"preferences\": {\"modes\": []}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 422', () => pm.response.to.have.status(422));",
+              "pm.test('mensaje de validación', () => pm.expect(pm.response.json().error).to.include('modes'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 POST ingest sin campo obligatorio 'profile' → 422",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/ingest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\": 1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 POST ingest JSON malformado → 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/ingest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{bad"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 POST ingest sin Content-Type JSON → 415",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/ingest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 415', () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 POST ingest modalidad desconocida ('gaming') → 200 pero sin candidatos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/ingest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\": 424244, \"profile\": {\"display_name\": \"Gamer\"}, \"preferences\": {\"modes\": [\"gaming\"]}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('sin modalidades canónicas → top_general vacío', () => pm.expect(pm.response.json().top_general).to.have.lengthOf(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 SEGURIDAD · token inválido NO es rechazado (hallazgo: sin auth)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer token-invalido"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/{{known_user_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "{{known_user_id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// El contrato deseado sería 401. El SUT demo no implementa autenticación:",
+              "// el test documenta el comportamiento ACTUAL y falla si algún día se agrega auth sin actualizar la colección.",
+              "pm.test('HALLAZGO F-SEC-1: Authorization inválido → 200 (esperado en prod: 401)', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 CORS abierto (preflight OPTIONS)",
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "https://evil.example"
+          },
+          {
+            "key": "Access-Control-Request-Method",
+            "value": "GET"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/match/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "match",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('allow-origin: *', () => pm.expect(pm.response.headers.get('access-control-allow-origin')).to.eql('*'));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:18080"
+    },
+    {
+      "key": "known_user_id",
+      "value": "1"
+    },
+    {
+      "key": "new_user_id",
+      "value": "424242"
+    }
+  ]
+}

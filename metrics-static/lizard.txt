@@ -1,0 +1,124 @@
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       9      3     80      1       9 shared_modality_indices@28-36@candidates.rs
+      22      3    171      4      24 elo_window@44-67@candidates.rs
+      11      4     78      2      11 cold_start_candidates@72-82@candidates.rs
+       3      1     24      1       3 connectivity_admits@88-90@candidates.rs
+       6      1     42      0       6 matrix@39-44@matrix.rs
+      22      1    143      1      28 from_student@90-117@matrix.rs
+       8      1     63      0       8 default@138-145@matrix.rs
+      37      4    235      0      46 bootstrap_from_mocks@158-203@matrix.rs
+      25      5    175      1      28 replay_events_from_repository@208-235@matrix.rs
+      99      9    717      2     113 replay_events@241-353@matrix.rs
+       8      1     69      1       8 with_capacity@355-362@matrix.rs
+       6      1     56      2       6 insert_initial@364-369@matrix.rs
+      22      6    190      1      22 rebuild_indices@372-393@matrix.rs
+       3      1     42      2       3 get@395-397@matrix.rs
+       3      1     17      1       3 len@399-401@matrix.rs
+       3      1     17      1       3 is_empty@406-408@matrix.rs
+       3      1     24      2       3 modality_index@412-414@matrix.rs
+       3      1     24      2       3 modality_active_ids@417-419@matrix.rs
+       3      1     24      2       3 user_at@422-424@matrix.rs
+      24      6    146      1      24 load_or_bootstrap@429-452@matrix.rs
+      41      5    280      1      45 load_from@457-501@matrix.rs
+      39      8    305      2      44 save_to@506-549@matrix.rs
+       4      1     30      0       4 configured_path@553-556@matrix.rs
+      13      2    114      2      13 upsert@561-573@matrix.rs
+       4      1     44      1       4 modality_index@589-592@matrix.rs
+       3      1     37      3       3 clamp_rating@597-599@matrix.rs
+      14      6    145      1      14 persist_audit_log@604-617@matrix.rs
+       9      2     35      2       9 detect_drift@623-631@matrix.rs
+      43      9    342      2      48 compose_general_score@25-72@pipeline.rs
+       7      1     88      2       7 apply_nu_elo_for_candidate@80-86@pipeline.rs
+       9      1     79      5       9 weighted_general@88-96@pipeline.rs
+       6      1     67      3       6 apply_nu_elo_per_modality@101-106@pipeline.rs
+       9      1     47      0       9 from_config@119-127@pipeline.rs
+       4      1     43      2       4 match_for_user@134-137@pipeline.rs
+      25      2    184      2      27 ingest_and_match@145-171@pipeline.rs
+     113     10    671      3     128 match_against_matrix@185-312@pipeline.rs
+       3      1     29      2       3 cmp_score_desc@314-316@pipeline.rs
+       8      1     82      2       8 top_k_general@318-325@pipeline.rs
+       9      1    117      1       9 @328-336@pipeline.rs
+      10      1    101      2      19 top_k_per_dimension@327-345@pipeline.rs
+       8      1     38      2       8 empty@55-62@result.rs
+5 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+     49      11.2     2.8       88.2         4     candidates.rs
+    456      16.8     2.8      123.9        24     matrix.rs
+      4       0.0     0.0        0.0         0     mod.rs
+    268      20.5     2.5      154.2        12     pipeline.rs
+     40       8.0     1.0       38.0         1     result.rs
+
+===============================================================================================================
+No thresholds exceeded (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100)
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       817      17.1     2.7      127.2       41            0      0.00    0.00
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       9      3     80      1       9 shared_modality_indices@28-36@candidates.rs
+      22      3    171      4      24 elo_window@44-67@candidates.rs
+      11      4     78      2      11 cold_start_candidates@72-82@candidates.rs
+       3      1     24      1       3 connectivity_admits@88-90@candidates.rs
+       6      1     42      0       6 matrix@39-44@matrix.rs
+      22      1    143      1      28 from_student@90-117@matrix.rs
+       8      1     63      0       8 default@138-145@matrix.rs
+      37      4    235      0      46 bootstrap_from_mocks@158-203@matrix.rs
+      25      5    175      1      28 replay_events_from_repository@208-235@matrix.rs
+      99      9    717      2     113 replay_events@241-353@matrix.rs
+       8      1     69      1       8 with_capacity@355-362@matrix.rs
+       6      1     56      2       6 insert_initial@364-369@matrix.rs
+      22      6    190      1      22 rebuild_indices@372-393@matrix.rs
+       3      1     42      2       3 get@395-397@matrix.rs
+       3      1     17      1       3 len@399-401@matrix.rs
+       3      1     17      1       3 is_empty@406-408@matrix.rs
+       3      1     24      2       3 modality_index@412-414@matrix.rs
+       3      1     24      2       3 modality_active_ids@417-419@matrix.rs
+       3      1     24      2       3 user_at@422-424@matrix.rs
+      24      6    146      1      24 load_or_bootstrap@429-452@matrix.rs
+      41      5    280      1      45 load_from@457-501@matrix.rs
+      39      8    305      2      44 save_to@506-549@matrix.rs
+       4      1     30      0       4 configured_path@553-556@matrix.rs
+      13      2    114      2      13 upsert@561-573@matrix.rs
+       4      1     44      1       4 modality_index@589-592@matrix.rs
+       3      1     37      3       3 clamp_rating@597-599@matrix.rs
+      14      6    145      1      14 persist_audit_log@604-617@matrix.rs
+       9      2     35      2       9 detect_drift@623-631@matrix.rs
+      43      9    342      2      48 compose_general_score@25-72@pipeline.rs
+       7      1     88      2       7 apply_nu_elo_for_candidate@80-86@pipeline.rs
+       9      1     79      5       9 weighted_general@88-96@pipeline.rs
+       6      1     67      3       6 apply_nu_elo_per_modality@101-106@pipeline.rs
+       9      1     47      0       9 from_config@119-127@pipeline.rs
+       4      1     43      2       4 match_for_user@134-137@pipeline.rs
+      25      2    184      2      27 ingest_and_match@145-171@pipeline.rs
+     113     10    671      3     128 match_against_matrix@185-312@pipeline.rs
+       3      1     29      2       3 cmp_score_desc@314-316@pipeline.rs
+       8      1     82      2       8 top_k_general@318-325@pipeline.rs
+       9      1    117      1       9 @328-336@pipeline.rs
+      10      1    101      2      19 top_k_per_dimension@327-345@pipeline.rs
+       8      1     38      2       8 empty@55-62@result.rs
+5 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+     49      11.2     2.8       88.2         4     candidates.rs
+    456      16.8     2.8      123.9        24     matrix.rs
+      4       0.0     0.0        0.0         0     mod.rs
+    268      20.5     2.5      154.2        12     pipeline.rs
+     40       8.0     1.0       38.0         1     result.rs
+
+===============================================================================================================
+No thresholds exceeded (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100)
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       817      17.1     2.7      127.2       41            0      0.00    0.00
+Duplicates
+===================================
+Total duplicate rate: 0.00%
+Total unique rate: 99.60%
