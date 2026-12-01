@@ -1,4 +1,4 @@
-# Dimensión 2 — Casos de prueba funcionales (SUT: `src/matching/`)
+# Dimensión 2: Casos de prueba funcionales (SUT: `src/matching/`)
 
 Ejecución: `./run_functional.sh` (unitarias), `./run_functional.sh --coverage`, `./smoke_test.sh`, y Postman con newman.
 Evidencia: `resultado_unitarias.txt`, `coverage_summary.txt`, `coverage_html/`, `newman_report.json`, `resultado_smoke.txt`.
@@ -12,7 +12,7 @@ Evidencia: `resultado_unitarias.txt`, `coverage_summary.txt`, `coverage_html/`, 
 | Postman/newman (aserciones) | 29 | 29 | 100 % |
 | Smoke test | 4 checks | 4 | 100 % |
 
-Nota: `tc_pipe_14` es `#[should_panic]`; "aprueba" porque documenta el defecto **F-REL-1** (usuario sin `personality_traits` → `panic!()` en `dimensions/personal.rs`, sin aislamiento en `match_against_matrix`). Debe invertirse al corregirlo.
+Nota: `tc_pipe_14` es `#[should_panic]`; "aprueba" porque documenta el defecto F-REL-1 (un usuario sin `personality_traits` provoca `panic!()` en `dimensions/personal.rs`, sin aislamiento en `match_against_matrix`). Debe invertirse al corregirlo.
 
 ## 2. Pruebas unitarias (32)
 
@@ -27,10 +27,10 @@ Nota: `tc_pipe_14` es `#[should_panic]`; "aprueba" porque documenta el defecto *
 | tc_pipe_02 | `match_against_matrix`, sin modalidades canónicas | Caja blanca | Resultado vacío |
 | tc_pipe_03 | top-K con k ∈ {1,3,5} | Valor frontera | ≤ k, orden desc, sin el propio usuario |
 | tc_pipe_04 | top-K con k = 0 | Valor frontera | Todas las listas vacías |
-| tc_pipe_05 | `min_general_score` = 10.0 (> cap) | Valor frontera | Nadie supera el umbral → vacío |
+| tc_pipe_05 | `min_general_score` = 10.0 (> cap) | Valor frontera | Nadie supera el umbral, resultado vacío |
 | tc_pipe_06 | Rango de scores | Caja blanca | Finitos, ≥ 0 y ≤ `score_cap` |
 | tc_pipe_07 | Filtro de conectividad + cold-start | Caja blanca | Invisible excluido, Paused incluido, `cold_start=true` |
-| tc_pipe_08 | `apply_nu_elo_per_modality` (Elo 600/1500/2400, score 0 y 10) | Valor frontera | Monótono, respeta cap, 0 → 0 |
+| tc_pipe_08 | `apply_nu_elo_per_modality` (Elo 600/1500/2400, score 0 y 10) | Valor frontera | Monótono, respeta cap, 0 da 0 |
 | tc_pipe_09 | `compose_general_score` sobre 30 pares | Caja blanca | Finito y en `[0, score_upper_bound]` |
 | tc_pipe_10 | Boost de género | Caja blanca | +`gender_boost_amount` solo si opuesto y bajo umbral |
 | tc_pipe_11 | `MatchOptions::from_config` | Caja blanca | Refleja el TOML |
@@ -53,7 +53,7 @@ Nota: `tc_pipe_14` es `#[should_panic]`; "aprueba" porque documenta el defecto *
 
 ## 3. Caminos linealmente independientes de `match_against_matrix`
 
-V(G) = 10 (9 predicados + 1) → 10 caminos base.
+V(G) = 10 (9 predicados + 1), es decir, 10 caminos base.
 
 | # | Camino | Test |
 |---|---|---|
@@ -90,7 +90,7 @@ Base `http://localhost:18080`; variables encadenadas `known_user_id`, `new_user_
 | 12 | POST ingest sin Content-Type JSON | 415 | status |
 | 13 | POST ingest solo `gaming` | 200 | `top_general` vacío |
 | 14 | GET con `Authorization: Bearer` inválido | 200 | Documenta hallazgo F-SEC-1 |
-| 15 | OPTIONS preflight | — | `allow-origin: *` |
+| 15 | OPTIONS preflight |; | `allow-origin: *` |
 
 Resultado newman: requests 15/15, aserciones 29/29, 0 fallos.
 
@@ -106,12 +106,12 @@ Espera hasta 15 s a `/healthz`; verifica healthz 200, `status=ok`, `GET /v1/matc
 | matrix.rs | 308 / 365 | 84.4 % |
 | pipeline.rs | 178 / 214 | 83.2 % |
 | result.rs | 8 / 8 | 100 % |
-| **Total** | **538 / 631** | **85.3 %** |
+| Total | 538 / 631 | 85.3 % |
 
 Sin cubrir principalmente: singleton `matrix()`, `match_for_user`, `ingest_and_match` (usan estado global), `persist_audit_log` y ramas defensivas (caminos 7 y 8). Informe HTML en `coverage_html/`. La cobertura se midió antes de añadir `tc_pipe_14`.
 
 ## 7. Hallazgos de la fase funcional
 
-- **F-REL-1**: usuario sin `personality_traits` → `panic!()` en `dimensions/personal.rs:143`; un registro así "envenena" las consultas cuyos candidatos lo incluyan (evidencia: tc_pipe_14 y logs del servidor).
-- **F-TEST-1**: el test dorado `compose_general_score_matches_golden_value_for_known_pair` (`tests/pipeline_scoring.rs`) **falla en HEAD** (obtiene 0.3255 vs 0.3698 esperado) porque el resultado depende de la fecha del sistema; ni siquiera `TRAMA_NOW_OVERRIDE` con la fecha original lo reproduce. Pre-existente; no es regresión de esta auditoría.
-- **F-SEC-1**: la API demo no tiene autenticación; un token inválido recibe 200, por lo que las aserciones 401 no son posibles (request 14 lo documenta). CORS abierto (request 15).
+- F-REL-1: un usuario sin `personality_traits` provoca `panic!()` en `dimensions/personal.rs:143`; un registro así rompe las consultas cuyos candidatos lo incluyan (evidencia: tc_pipe_14 y logs del servidor).
+- F-TEST-1: el test dorado `compose_general_score_matches_golden_value_for_known_pair` (`tests/pipeline_scoring.rs`) falla en HEAD (obtiene 0.3255 vs 0.3698 esperado) porque el resultado depende de la fecha del sistema; ni siquiera `TRAMA_NOW_OVERRIDE` con la fecha original lo reproduce. Pre-existente; no es regresión de esta auditoría.
+- F-SEC-1: la API demo no tiene autenticación; un token inválido recibe 200, por lo que las aserciones 401 no son posibles (request 14 lo documenta). CORS abierto (request 15).

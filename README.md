@@ -12,12 +12,12 @@ Estructura del repositorio:
 
 ## 1. Sistema bajo prueba (SUT)
 
-- **Materia previa:** _completar_
-- **Sistema:** servicio de matching de Trama. Dado un estudiante, calcula con qué otros estudiantes es más compatible y devuelve un ranking.
-- **Código auditado:** únicamente `src/matching/` (`candidates.rs`, `matrix.rs`, `pipeline.rs`, `result.rs`; 1140 líneas, 41 funciones).
-- **Stack:** Rust (edición 2024), axum 0.7 para exponer el módulo por HTTP, serialización con serde/bincode. No usa base de datos: la matriz de usuarios vive en memoria y se persiste en un archivo (snapshot bincode). Datos: 1000 estudiantes de prueba.
-- **Arquitectura:** `matrix.rs` guarda a los usuarios con tres índices (por id, por modalidad ordenado por Elo, y por modalidad activa). `candidates.rs` filtra candidatos (modalidad compartida, ventana de Elo, visibilidad). `pipeline.rs` puntúa cada candidato en cinco dimensiones, las combina y devuelve el top-K.
-- **Endpoints evaluados** (capa HTTP de demostración, `src/api`, que invoca al módulo):
+- Materia previa: _completar_
+- Sistema: servicio de matching de Trama. Dado un estudiante, calcula con qué otros estudiantes es más compatible y devuelve un ranking.
+- Código auditado: únicamente `src/matching/` (`candidates.rs`, `matrix.rs`, `pipeline.rs`, `result.rs`; 1140 líneas, 41 funciones).
+- Stack: Rust (edición 2024), axum 0.7 para exponer el módulo por HTTP, serialización con serde/bincode. No usa base de datos: la matriz de usuarios vive en memoria y se persiste en un archivo (snapshot bincode). Datos: 1000 estudiantes de prueba.
+- Arquitectura: `matrix.rs` guarda a los usuarios con tres índices (por id, por modalidad ordenado por Elo, y por modalidad activa). `candidates.rs` filtra candidatos (modalidad compartida, ventana de Elo, visibilidad). `pipeline.rs` puntúa cada candidato en cinco dimensiones, las combina y devuelve el top-K.
+- Endpoints evaluados (capa HTTP de demostración, `src/api`, que invoca al módulo):
 
 | Método | Ruta | Función |
 |---|---|---|
@@ -33,9 +33,9 @@ Detalle completo en `metrics-static/README.md`.
 
 | Función | Predicados | V(G) |
 |---|---|---|
-| `pipeline::match_against_matrix` | 9 | **10** |
-| `pipeline::compose_general_score` | 9 | **10** (lizard: 9) |
-| `matrix::replay_events` | 8 | **9** |
+| `pipeline::match_against_matrix` | 9 | 10 |
+| `pipeline::compose_general_score` | 9 | 10 (lizard: 9) |
+| `matrix::replay_events` | 8 | 9 |
 
 - V(G) de `match_against_matrix` calculado también sobre el grafo de flujo: N = 17, E = 25, V(G) = E − N + 2 = 10, igual a P + 1.
 - Complejidad media por función: 2.7. Máxima: 10. Ninguna supera el umbral de 15.
@@ -62,7 +62,7 @@ Detalle en `tests-functional/CASOS.md`.
 | Integración y contrato de API (Postman, newman) | 15 solicitudes, 29 aserciones | 29 aprobadas (100 %) |
 | Smoke test (`smoke_test.sh`) | 4 verificaciones | 4 aprobadas |
 
-- **Cobertura de líneas de `src/matching/`: 85.3 %** (538 de 631): `candidates.rs` 100 %, `result.rs` 100 %, `pipeline.rs` 83 %, `matrix.rs` 84 %. Las líneas sin cubrir corresponden al singleton global y a la escritura de la bitácora de auditoría.
+- Cobertura de líneas de `src/matching/`: 85.3 % (538 de 631): `candidates.rs` 100 %, `result.rs` 100 %, `pipeline.rs` 83 %, `matrix.rs` 84 %. Las líneas sin cubrir corresponden al singleton global y a la escritura de la bitácora de auditoría.
 - Las pruebas cubren los caminos independientes de las funciones más densas, valores frontera (ventana de Elo 0 y `u16::MAX`, `top_k = 0`, puntaje mínimo por encima del tope, ids en los límites de `u32`) y manejo de errores.
 - La colección Postman verifica códigos 200, 400, 404, 415 y 422, valida el esquema JSON de la respuesta y encadena variables (el id registrado en el POST se consulta luego con el GET).
 - No hay autenticación en el servicio, por lo que no existe respuesta 401 que verificar. La solicitud 14 de la colección documenta ese comportamiento (hallazgo F-SEC-1).
@@ -74,7 +74,7 @@ Infraestructura: k6 → InfluxDB 1.8 → Grafana 10.4 (`tests-performance/docker
 ### 4.1 Fórmulas aplicadas
 
 - Throughput = peticiones totales / duración de la prueba.
-- Carga teórica λ = N / (T + R̄), con N = 50 VUs, T = 1 s de espera y R̄ ≈ 0.018 s de respuesta media: λ = 50 / 1.018 ≈ **49.1 req/s**. En la meseta se observaron ≈ 50 req/s.
+- Carga teórica λ = N / (T + R̄), con N = 50 VUs, T = 1 s de espera y R̄ ≈ 0.018 s de respuesta media: λ = 50 / 1.018 ≈ 49.1 req/s. En la meseta se observaron ≈ 50 req/s.
 - P95: valor L95 tal que el 95 % de las peticiones responde en un tiempo ≤ L95.
 - Tasa de error = peticiones fallidas / peticiones totales × 100.
 - Mejora (%) = (antes − después) / antes × 100.
@@ -87,7 +87,7 @@ Umbrales: P95 < 500 ms y errores HTTP < 1 %.
 |---|---|---|
 | Peticiones | 7032 | 7092 |
 | Throughput medio | 42.5 req/s | 42.9 req/s |
-| Latencia P95 | 31.4 ms | **13.2 ms** |
+| Latencia P95 | 31.4 ms | 13.2 ms |
 | Latencia P99 | 38.1 ms | 17.5 ms |
 | Tasa de error HTTP | 0.00 % | 0.00 % |
 | Umbrales | cumplidos | cumplidos |
@@ -98,7 +98,7 @@ Capturas: `tests-performance/screenshots/1_carga_antes.png` y `2_carga_despues.p
 
 | Métrica | Antes | Después |
 |---|---|---|
-| Throughput máximo (ventana de 30 s) | 402 req/s | **666 req/s** |
+| Throughput máximo (ventana de 30 s) | 402 req/s | 666 req/s |
 | Throughput medio de toda la prueba | 281.7 req/s | 435.6 req/s |
 | VUs en que el P95 supera 500 ms | ≈ 270 | ≈ 400 |
 | Throughput con ≈ 2500 VUs | ≈ 195 req/s | ≈ 355 req/s |
@@ -114,7 +114,7 @@ Capturas: `screenshots/3_estres_antes.png` y `4_estres_despues.png`.
 
 ## 5. Diagnóstico del cuello de botella y optimización
 
-**Medición que localiza la causa.** Con 400 VUs fijos durante 40 s:
+Medición que localiza la causa. Con 400 VUs fijos durante 40 s:
 
 | Mezcla | Throughput | P95 |
 |---|---|---|
@@ -123,18 +123,18 @@ Capturas: `screenshots/3_estres_antes.png` y `4_estres_despues.png`.
 
 Con solo un 5 % de peticiones de escritura, el throughput cae 42 % y el P95 se duplica. Los registros son pocos, pero bloquean a todos los lectores.
 
-**Causa raíz 1: bloqueo de escritura durante la persistencia.** `ingest_and_match` (`pipeline.rs`) mantenía el `RwLock` de escritura mientras `save_to` clonaba todos los usuarios, los serializaba y escribía el archivo. Durante ese tiempo ninguna consulta podía avanzar.
+Causa raíz 1: bloqueo de escritura durante la persistencia. `ingest_and_match` (`pipeline.rs`) mantenía el `RwLock` de escritura mientras `save_to` clonaba todos los usuarios, los serializaba y escribía el archivo. Durante ese tiempo ninguna consulta podía avanzar.
 
-**Causa raíz 2: trabajo duplicado.** En el bucle de puntuación se calculaban las cinco dimensiones de cada candidato y después `compose_general_score` las volvía a calcular. Era la mitad del CPU de cada consulta.
+Causa raíz 2: trabajo duplicado. En el bucle de puntuación se calculaban las cinco dimensiones de cada candidato y después `compose_general_score` las volvía a calcular. Era la mitad del CPU de cada consulta.
 
-**Cambio aplicado** (`tests-performance/optimization/0001-matching-pipeline-lock-y-scoring.patch`, solo toca `pipeline.rs`):
+Cambio aplicado (`tests-performance/optimization/0001-matching-pipeline-lock-y-scoring.patch`, solo toca `pipeline.rs`):
 
 1. El lock de escritura cubre solo el `upsert`. El guardado del snapshot se hace con lock de lectura y bajo un `Mutex` propio que evita que dos guardados simultáneos usen el mismo archivo temporal.
 2. Se agregó `compose_from_dimensions`, que combina dimensiones ya calculadas. `compose_general_score` conserva su firma y delega en ella; el bucle del pipeline la usa directamente.
 
 El resultado numérico no cambia: el puntaje de referencia del test dorado es idéntico antes y después del parche (0.3254750492…). Con el parche aplicado, `clippy -D warnings` pasa y la suite del repositorio mantiene sus resultados, con una excepción que ya existía (hallazgo F-TEST-1).
 
-**Resultado, mismas condiciones (400 VUs, 40 s):**
+Resultado, mismas condiciones (400 VUs, 40 s):
 
 | Mezcla | Throughput antes → después | P95 antes → después |
 |---|---|---|
@@ -143,7 +143,7 @@ El resultado numérico no cambia: el puntaje de referencia del test dorado es id
 
 Mejora en las pruebas completas: P95 nominal −57.9 % (31.4 → 13.2 ms); pico de throughput en estrés +65.7 % (402 → 666 req/s); P95 global del estrés −34.9 %.
 
-**Pendiente:** con registros la latencia sigue siendo alta bajo saturación. Cada registro reconstruye todos los índices (O(N·M)) y clona la matriz para guardarla. Los siguientes pasos serían actualizar los índices de forma incremental y guardar el snapshot de forma diferida.
+Pendiente: con registros la latencia sigue siendo alta bajo saturación. Cada registro reconstruye todos los índices (O(N·M)) y clona la matriz para guardarla. Los siguientes pasos serían actualizar los índices de forma incremental y guardar el snapshot de forma diferida.
 
 El parche no está aplicado al repositorio ni confirmado en git; se midió sobre una copia aislada del código.
 
@@ -169,16 +169,16 @@ El parche no está aplicado al repositorio ni confirmado en git; se midió sobre
 
 ## 8. Dictamen y conclusiones
 
-**¿Está listo para producción o es «suficientemente bueno»?**
+¿Está listo para producción o es «suficientemente bueno»?
 Es suficientemente bueno para una demostración y no está listo para producción. La lógica de ranking es correcta, está bien probada (85 % de cobertura) y es rápida con carga nominal (P95 de 13 ms). Para producción faltan tres cosas: autenticación, aislar el fallo que un registro incompleto provoca en las consultas de otros usuarios, y reducir la contención al registrar usuarios.
 
-**¿Qué deuda técnica y vicios de desarrollo se descubrieron?**
+¿Qué deuda técnica y vicios de desarrollo se descubrieron?
 Un módulo (`matrix.rs`) que acumula demasiadas responsabilidades; trabajo repetido en el bucle de puntuación; una escritura a disco hecha con el bloqueo más restrictivo; valores fijos en el código en lugar de configuración; un `panic!` como validación de datos; y un test de referencia que depende de la fecha, por lo que no es reproducible.
 
-**¿Qué aprendizaje de arquitectura y aseguramiento de calidad se obtuvo?**
+¿Qué aprendizaje de arquitectura y aseguramiento de calidad se obtuvo?
 Medir antes de optimizar: la causa del colapso no estaba en el cálculo de compatibilidad sino en el bloqueo que rodeaba a una escritura poco frecuente (5 % del tráfico). Las pruebas de estrés encontraron un defecto de fiabilidad que las pruebas funcionales no habían cubierto. Y un test que falla sin que nadie lo note indica que la suite no se está ejecutando en cada cambio.
 
-**¿Qué haría a continuación?**
+¿Qué haría a continuación?
 Corregir F-REL-1 (usar un perfil por defecto o excluir al candidato), aplicar el parche, corregir el test dorado fijando la fecha con `TRAMA_NOW_OVERRIDE`, añadir autenticación y actualizar los índices de forma incremental.
 
 ## 9. Cómo reproducir

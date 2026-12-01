@@ -1,4 +1,4 @@
-//! SQA — Dimensión 2: pruebas unitarias de caja blanca sobre `src/matching/`.
+//! SQA, Dimensión 2: pruebas unitarias de caja blanca sobre `src/matching/`.
 //!
 //! Cada test lleva el ID del camino/caso (ver `tests-functional/CASOS.md`).
 //! Para ejecutarlo: `./run_functional.sh` (copia este archivo a `tests/`
