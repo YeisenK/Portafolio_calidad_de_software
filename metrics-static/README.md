@@ -104,7 +104,7 @@ Diagnóstico: `matrix.rs` es un God module. 631 líneas (55 % del SUT), CBO 25 y
 | S2 | Alta | Doble cómputo: `match_against_matrix` calcula las 5 dimensiones y `compose_general_score` las recalcula Esto duplica la CPU por candidato. |
 | S3 | Alta | Ingest bajo write lock: `ingest_and_match` mantiene el lock de escritura mientras `save_to` clona y serializa toda la matriz; bloquea a todos los lectores. |
 | S4 | Media | Números mágicos en la rama eros (0.28/0.20/0.20/0.12/0.20) hard-coded; el resto viene de `matching.toml`. |
-| S5 | Alta | F-REL-1: `dimensions::personal::effective_personality_traits` hace `panic!()` si no hay rasgos; el pipeline no aísla el fallo, así que un usuario registrado sin rasgos rompe toda consulta que lo incluya (demostrado con el servidor HTTP y `tc_pipe_14`). |
+| S5 | Alta | F-REL-1 (corregido): `dimensions::personal::effective_personality_traits` hacía `panic!()` si no había rasgos; el pipeline no aísla el fallo, así que un usuario registrado sin rasgos rompe toda consulta que lo incluya (demostrado con el servidor HTTP; ahora cubierto por `tc_pipe_14`). |
 | S6 | Media | `expect("matrix RwLock poisoned")` en `match_for_user`/`ingest_and_match`: un panic con el write lock propaga la caída. |
 | S7 | Media | Test dorado `compose_general_score_matches_golden_value_for_known_pair` falla en HEAD: depende de la fecha del sistema (0.3255 vs 0.3698 esperado; cambia con `TRAMA_NOW_OVERRIDE`); por lo que no es reproducible. |
 | S8 | Baja | `upsert` reconstruye los 12 índices completos O(N·M) por usuario; `from_student` usa `Utc::now()` (no determinista). |

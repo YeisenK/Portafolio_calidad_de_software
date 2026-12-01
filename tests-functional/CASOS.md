@@ -12,7 +12,7 @@ Evidencia: `resultado_unitarias.txt`, `coverage_summary.txt`, `coverage_html/`, 
 | Postman/newman (aserciones) | 29 | 29 | 100 % |
 | Smoke test | 4 checks | 4 | 100 % |
 
-Nota: `tc_pipe_14` es `#[should_panic]`; "aprueba" porque documenta el defecto F-REL-1 (un usuario sin `personality_traits` provoca `panic!()` en `dimensions/personal.rs`, sin aislamiento en `match_against_matrix`). Debe invertirse al corregirlo.
+Nota: `tc_pipe_14` verifica la corrección del defecto F-REL-1 (antes, un usuario sin `personality_traits` provocaba `panic!()` en `dimensions/personal.rs`). Ahora el pipeline responde con normalidad.
 
 ## 2. Pruebas unitarias (32)
 
@@ -36,7 +36,7 @@ Nota: `tc_pipe_14` es `#[should_panic]`; "aprueba" porque documenta el defecto F
 | tc_pipe_11 | `MatchOptions::from_config` | Caja blanca | Refleja el TOML |
 | tc_pipe_12 | `apply_nu_elo_for_candidate` (legacy), usuario sin historial | Caja blanca / frontera | Dentro de `[0, cap]`, sin panic |
 | tc_pipe_13 | Rama eros en `compose_general_score` | Caja blanca | Score finito ≤ cota con y sin eros |
-| tc_pipe_14 | Usuario sin rasgos de personalidad | Defecto conocido | Panic (F-REL-1), `#[should_panic]` |
+| tc_pipe_14 | Usuario sin rasgos de personalidad | Regresión F-REL-1 | Sin panic; resultados finitos para él y para quien lo tiene como candidato |
 | tc_res_01 | `MatchResults::empty` + serialización | Caja blanca | JSON con 5 listas vacías |
 | tc_mat_01 | `detect_drift` (0/0, igual, menor, mayor) | Valor frontera | `None` si iguales; `Some` con ambas cifras |
 | tc_mat_02 | `upsert` nuevo vs existente | Caja blanca | len+1, versión 1 → 2, tamaño estable |
@@ -112,6 +112,6 @@ Sin cubrir principalmente: singleton `matrix()`, `match_for_user`, `ingest_and_m
 
 ## 7. Hallazgos de la fase funcional
 
-- F-REL-1: un usuario sin `personality_traits` provoca `panic!()` en `dimensions/personal.rs:143`; un registro así rompe las consultas cuyos candidatos lo incluyan (evidencia: tc_pipe_14 y logs del servidor).
+- F-REL-1 (corregido): un usuario sin `personality_traits` provocaba `panic!()` en `dimensions/personal.rs:143` y rompía las consultas cuyos candidatos lo incluyeran. Ahora aporta afinidad 0 (regresión: tc_pipe_14).
 - F-TEST-1: el test dorado `compose_general_score_matches_golden_value_for_known_pair` (`tests/pipeline_scoring.rs`) falla en HEAD (obtiene 0.3255 vs 0.3698 esperado) porque el resultado depende de la fecha del sistema; ni siquiera `TRAMA_NOW_OVERRIDE` con la fecha original lo reproduce. Pre-existente; no es regresión de esta auditoría.
 - F-SEC-1: la API demo no tiene autenticación; un token inválido recibe 200, por lo que las aserciones 401 no son posibles (request 14 lo documenta). CORS abierto (request 15).

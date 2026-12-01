@@ -425,22 +425,27 @@ fn tc_mat_12_configured_path_is_non_empty() {
     assert!(!UserMatrix::configured_path().is_empty());
 }
 
-// ───────────── defecto conocido hallado durante la auditoría ─────────────
+// ───────────── regresión del defecto F-REL-1 ─────────────
 
-/// F-REL-1 (DEFECTO CONOCIDO): un usuario sin `personality_traits` hace que
-/// `dimensions::personal::effective_personality_traits` ejecute `panic!()`.
-/// `match_against_matrix` no aísla el fallo, así que un solo registro
-/// "envenenado" tumba toda consulta cuyo conjunto de candidatos lo incluya.
-/// Este test documenta el comportamiento actual; cuando se corrija
-/// (devolver perfil por defecto o excluir al candidato) debe invertirse.
+/// F-REL-1 (corregido): un usuario sin `personality_traits` hacía `panic!()`
+/// en `dimensions::personal`. Ahora aporta afinidad de personalidad 0 y el
+/// pipeline responde con normalidad, tanto para él como para quienes lo
+/// tienen entre sus candidatos.
 #[test]
-#[should_panic]
-fn tc_pipe_14_known_defect_user_without_traits_panics_the_pipeline() {
+fn tc_pipe_14_user_without_traits_does_not_break_the_pipeline() {
     let mut m = common::fresh_matrix();
     let base = student_repository::load()[0].clone();
     let id = u32::MAX - 60;
     let mut s = common::make_synthetic_student(&base, id);
     s.personality_traits.clear();
     m.upsert(s);
-    let _ = match_against_matrix(&m, id, &common::default_match_options());
+
+    let opts = MatchOptions { top_k_general: 5000, ..common::default_match_options() };
+    let own = match_against_matrix(&m, id, &opts);
+    assert!(!own.top_general.is_empty());
+    assert!(own.top_general.iter().all(|c| c.general_score.is_finite()));
+
+    // Otro usuario cuyo conjunto de candidatos incluye al registro sin rasgos.
+    let other = match_against_matrix(&m, common::default_student_id(), &opts);
+    assert!(other.top_general.iter().any(|c| c.candidate_id == id));
 }

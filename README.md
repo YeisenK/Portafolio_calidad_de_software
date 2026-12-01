@@ -50,7 +50,7 @@ Deuda técnica relevante:
 2. `match_against_matrix` tiene 128 líneas y calculaba las cinco dimensiones dos veces por candidato.
 3. `ingest_and_match` guardaba el snapshot completo con el lock de escritura tomado.
 4. Pesos de la rama `eros` escritos directamente en el código (0.28, 0.20, 0.20, 0.12, 0.20) en lugar de la configuración.
-5. Un usuario sin rasgos de personalidad provoca un `panic!` en `dimensions/personal.rs`, que `match_against_matrix` no contiene (hallazgo F-REL-1, sección 6).
+5. Un usuario sin rasgos de personalidad provocaba un `panic!` en `dimensions/personal.rs`, que `match_against_matrix` no contiene (hallazgo F-REL-1, corregido; sección 6).
 
 ## 3. Pruebas funcionales
 
@@ -151,7 +151,7 @@ El parche no está aplicado al repositorio ni confirmado en git; se midió sobre
 
 | ID | Hallazgo | Severidad |
 |---|---|---|
-| F-REL-1 | Un usuario registrado sin rasgos de personalidad causa `panic!` en `dimensions/personal.rs:143`. El usuario queda en la matriz y toda consulta que lo incluya entre sus candidatos falla (conexión cerrada). Documentado en el test `tc_pipe_14` (`#[should_panic]`). Se disparó durante la auditoría vía `POST /v1/match/ingest` sin `profile_attributes`. | Alta |
+| F-REL-1 | Un usuario registrado sin rasgos de personalidad causaba `panic!` en `dimensions/personal.rs:143`. El usuario quedaba en la matriz y toda consulta que lo incluyera entre sus candidatos fallaba (conexión cerrada). Se detectó durante la auditoría con `POST /v1/match/ingest` sin `profile_attributes`. Corregido: ahora aporta afinidad de personalidad 0; el test `tc_pipe_14` verifica que el pipeline responde. | Alta, corregido |
 | F-SEC-1 | El servicio no autentica: un token inválido recibe 200. CORS permite cualquier origen. Es una API de demostración, pero no debe exponerse así. | Alta |
 | F-TEST-1 | `compose_general_score_matches_golden_value_for_known_pair` (`tests/pipeline_scoring.rs`) falla en el estado actual del repositorio: el resultado depende de la fecha del sistema. Falla igual sin el parche. | Media |
 | F-ARQ-1 | `matrix.rs` con seis responsabilidades y CBO 25. | Media |
@@ -161,25 +161,25 @@ El parche no está aplicado al repositorio ni confirmado en git; se midió sobre
 
 | Característica | Evidencia / métrica | Resultado cuantitativo | Calificación (1 a 5) | Diagnóstico técnico |
 |---|---|---|---|---|
-| Adecuación funcional | Pruebas unitarias, Postman y cobertura | 32/32 y 29/29 aprobadas; cobertura 85.3 % | 4.0 | El comportamiento y los códigos de error son correctos. Resta el `panic` ante usuarios sin rasgos y el test dorado que falla. |
+| Adecuación funcional | Pruebas unitarias, Postman y cobertura | 32/32 y 29/29 aprobadas; cobertura 85.3 % | 4.0 | El comportamiento y los códigos de error son correctos. Resta el test dorado que falla por depender de la fecha. |
 | Eficiencia de desempeño | P95 y throughput en perfil nominal y estrés | P95 = 13.2 ms (nominal, tras la mejora; 31.4 ms antes); pico 666 req/s | 3.5 | Latencia muy baja con carga nominal. Con registros concurrentes aún hay contención y la latencia crece rápido al saturar. |
-| Fiabilidad | Errores bajo estrés y manejo de datos incompletos | 0 % de errores HTTP en 2500 VUs; 1 caso de caída por dato inválido | 2.5 | No devuelve errores al saturarse, pero un solo registro incompleto inutiliza consultas de otros usuarios. Falta aislar fallos por candidato. |
+| Fiabilidad | Errores bajo estrés y manejo de datos incompletos | 0 % de errores HTTP en 2500 VUs; 1 defecto por dato incompleto, corregido | 3.5 | No devuelve errores al saturarse y el fallo por datos incompletos ya no ocurre. Sigue sin aislar fallos por candidato: otro error interno aún afectaría a toda la consulta. |
 | Mantenibilidad | V(G), CBO, deuda técnica | V(G) máx = 10; clippy 0; duplicación 0 %; CBO máx = 25 | 3.5 | Funciones cortas y sin duplicación. Falta separar `matrix.rs` y llevar pesos fijos a configuración. |
 | Seguridad | Autenticación y manejo de errores | 0 rutas protegidas de 3; CORS abierto | 1.5 | Sin autenticación ni limitación de peticiones. Los mensajes de error no filtran información interna. |
 
 ## 8. Dictamen y conclusiones
 
 ¿Está listo para producción o es «suficientemente bueno»?
-Es suficientemente bueno para una demostración y no está listo para producción. La lógica de ranking es correcta, está bien probada (85 % de cobertura) y es rápida con carga nominal (P95 de 13 ms). Para producción faltan tres cosas: autenticación, aislar el fallo que un registro incompleto provoca en las consultas de otros usuarios, y reducir la contención al registrar usuarios.
+Es suficientemente bueno para una demostración y no está listo para producción. La lógica de ranking es correcta, está bien probada (85 % de cobertura) y es rápida con carga nominal (P95 de 13 ms). Para producción faltan tres cosas: autenticación, aislar los fallos por candidato para que un registro defectuoso no afecte a las consultas de otros, y reducir la contención al registrar usuarios.
 
 ¿Qué deuda técnica y vicios de desarrollo se descubrieron?
-Un módulo (`matrix.rs`) que acumula demasiadas responsabilidades; trabajo repetido en el bucle de puntuación; una escritura a disco hecha con el bloqueo más restrictivo; valores fijos en el código en lugar de configuración; un `panic!` como validación de datos; y un test de referencia que depende de la fecha, por lo que no es reproducible.
+Un módulo (`matrix.rs`) que acumula demasiadas responsabilidades; trabajo repetido en el bucle de puntuación; una escritura a disco hecha con el bloqueo más restrictivo; valores fijos en el código en lugar de configuración; un `panic!` como validación de datos (ya corregido); y un test de referencia que depende de la fecha, por lo que no es reproducible.
 
 ¿Qué aprendizaje de arquitectura y aseguramiento de calidad se obtuvo?
-Medir antes de optimizar: la causa del colapso no estaba en el cálculo de compatibilidad sino en el bloqueo que rodeaba a una escritura poco frecuente (5 % del tráfico). Las pruebas de estrés encontraron un defecto de fiabilidad que las pruebas funcionales no habían cubierto. Y un test que falla sin que nadie lo note indica que la suite no se está ejecutando en cada cambio.
+Medir antes de optimizar: la causa del colapso no estaba en el cálculo de compatibilidad sino en el bloqueo que rodeaba a una escritura poco frecuente (5 % del tráfico). Al probar con datos reales de la API apareció un defecto de fiabilidad que las pruebas funcionales no habían cubierto. Y un test que falla sin que nadie lo note indica que la suite no se está ejecutando en cada cambio.
 
 ¿Qué haría a continuación?
-Corregir F-REL-1 (usar un perfil por defecto o excluir al candidato), aplicar el parche, corregir el test dorado fijando la fecha con `TRAMA_NOW_OVERRIDE`, añadir autenticación y actualizar los índices de forma incremental.
+Corregir el test dorado fijando la fecha con `TRAMA_NOW_OVERRIDE`, añadir autenticación y actualizar los índices de forma incremental.
 
 ## 9. Cómo reproducir
 
